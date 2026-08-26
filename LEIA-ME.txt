@@ -1,0 +1,49 @@
+WEB NEWS — pacote completo do app (versão leve)
+=================================================
+
+O QUE MUDOU NESSA VERSÃO
+Antes, todos os áudios ficavam embutidos dentro do index.html, deixando
+ele com 93 MB — grande demais para subir pelo site do GitHub (limite de
+25 MB por arquivo na interface web).
+
+Agora os áudios são arquivos separados dentro da pasta audio/, e o
+index.html ficou com menos de 20 KB. Cada MP3 é pequeno o suficiente
+pra subir sem problema.
+
+O QUE TEM AQUI DENTRO
+- index.html      -> seu site/app (agora leve, aponta pra pasta audio/)
+- manifest.json   -> identidade do app (nome, cor, ícones)
+- sw.js           -> service worker (funcionamento offline do "casco" do app)
+- icons/          -> ícone da rádio em 192x192 e 512x512 (gerado agora)
+- audio/          -> as 24 faixas da playlist (24 arquivos MP3)
+
+IMPORTANTE: NÃO MUDE OS NOMES DOS ARQUIVOS
+O index.html se refere a cada faixa pelo nome exato dentro da pasta
+audio/. Se renomear algum arquivo .mp3, a faixa correspondente para de
+tocar.
+
+COMO HOSPEDAR (GITHUB PAGES, NETLIFY, VERCEL, ETC.)
+1. Suba TODA a pasta (index.html, manifest.json, sw.js, icons/ e
+   audio/) mantendo essa mesma estrutura de pastas.
+2. Como cada arquivo agora é pequeno, dá pra subir tudo direto pela
+   interface web do GitHub, arrastando a pasta inteira.
+3. Ative o GitHub Pages (Settings > Pages) apontando pra branch
+   principal, ou publique como está no Netlify/Vercel.
+
+COMO INSTALAR NO ANDROID
+1. Depois de hospedado, abra o link pelo navegador Chrome no celular.
+2. Toque no aviso "Instalar app" que aparece, ou no menu (3 pontinhos)
+   > "Instalar aplicativo".
+3. O ícone aparece na tela inicial e abre em tela cheia, como um app
+   nativo.
+
+QUANDO A RÁDIO VIRAR TRANSMISSÃO AO VIVO (STREAMING)
+Quando o servidor de streaming (ex: AzuraCast) estiver pronto, a pasta
+audio/ deixa de ser necessária — o index.html passa a tocar direto o
+link do stream, ficando ainda mais simples de manter.
+
+GERAR UM .APK DE VERDADE (opcional)
+Depois de hospedar, cole o link do site em https://www.pwabuilder.com
+Ele usa o mesmo manifest.json gerado aqui para compilar um .apk/.aab
+usando as ferramentas oficiais do Android — algo que não é possível
+fazer somente com HTML/CSS/JS dentro do navegador.
