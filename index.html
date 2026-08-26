@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="theme-color" content="#0c0d0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WEB NEWS">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-512.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Web News — Rádio Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#070B16;
+    --bg-mid:#101A33;
+    --bg-mid-2:#161F3D;
+    --gold:#D8A657;
+    --gold-soft:rgba(216,166,87,0.28);
+    --rose:#C1666B;
+    --text:#F3EFE6;
+    --text-muted:#93A0BF;
+    --line:rgba(216,166,87,0.22);
+    --card:rgba(18,25,48,0.55);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(60% 50% at 18% 8%, rgba(193,102,107,0.16), transparent 60%),
+      radial-gradient(70% 55% at 85% 0%, rgba(216,166,87,0.14), transparent 60%),
+      linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-mid) 55%, var(--bg-mid-2) 100%);
+    color:var(--text);
+    font-family:'Manrope', 'Segoe UI', sans-serif;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:36px 16px 60px;
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  .sky{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+  .sky span{
+    position:absolute; border-radius:50%;
+    background:radial-gradient(circle, rgba(216,166,87,0.9), transparent 70%);
+    opacity:0.35; filter:blur(1px);
+    animation:twinkle 6s ease-in-out infinite;
+  }
+  @keyframes twinkle{0%,100%{opacity:.15;}50%{opacity:.6;}}
+
+  .app{
+    position:relative; z-index:1;
+    width:100%; max-width:420px;
+    display:flex; flex-direction:column; align-items:center;
+    gap:28px;
+  }
+
+  .brand{ text-align:center; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; letter-spacing:.22em; font-weight:600;
+    color:var(--gold); text-transform:uppercase;
+  }
+  .eyebrow::before{
+    content:''; width:6px; height:6px; border-radius:50%;
+    background:var(--rose); box-shadow:0 0 0 0 rgba(193,102,107,.6);
+    animation:pulse-dot 1.8s ease-in-out infinite;
+  }
+  body.on-air .eyebrow::before{ background:#7CD98A; }
+  @keyframes pulse-dot{
+    0%{box-shadow:0 0 0 0 rgba(193,102,107,.55);}
+    70%{box-shadow:0 0 0 8px rgba(193,102,107,0);}
+    100%{box-shadow:0 0 0 0 rgba(193,102,107,0);}
+  }
+  .brand h1{
+    margin:10px 0 4px;
+    font-family:'Fraunces', Georgia, serif;
+    font-weight:700; font-size:44px; letter-spacing:.01em;
+    line-height:1;
+  }
+  .brand h1 span{ color:var(--gold); font-style:italic; font-weight:500; }
+  .tagline{
+    margin:0; color:var(--text-muted); font-size:13px;
+    letter-spacing:.04em;
+  }
+
+  .tuner-wrap{
+    position:relative;
+    width:270px; height:270px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  #waves{ position:absolute; inset:0; width:100%; height:100%; }
+
+  .dial{
+    position:relative; z-index:2;
+    width:132px; height:132px; border-radius:50%;
+    border:1px solid var(--line);
+    background:
+      radial-gradient(circle at 32% 28%, rgba(255,255,255,0.10), transparent 45%),
+      linear-gradient(160deg, #1B2444, #0C1226 75%);
+    box-shadow:
+      0 0 0 1px rgba(216,166,87,0.08),
+      0 18px 40px -12px rgba(0,0,0,.7),
+      inset 0 0 24px rgba(216,166,87,0.08);
+    color:var(--text);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .dial:hover{ transform:scale(1.03); }
+  .dial:active{ transform:scale(0.97); }
+  .dial::before, .dial::after{
+    content:''; position:absolute; inset:-14px; border-radius:50%;
+    border:1px solid var(--gold-soft);
+    opacity:0; animation:ripple 2.6s ease-out infinite;
+  }
+  .dial::after{ animation-delay:1.3s; }
+  body.on-air .dial::before, body.on-air .dial::after{ opacity:1; }
+  @keyframes ripple{
+    0%{ transform:scale(0.82); opacity:.55; }
+    100%{ transform:scale(1.55); opacity:0; }
+  }
+  .dial.is-playing{
+    box-shadow:
+      0 0 0 1px rgba(216,166,87,0.25),
+      0 18px 46px -10px rgba(0,0,0,.75),
+      inset 0 0 30px rgba(216,166,87,0.18);
+  }
+  #dialIcon{ font-size:26px; letter-spacing:2px; padding-left:3px; }
+  .dial.is-playing #dialIcon{ padding-left:0; font-size:22px; letter-spacing:4px; }
+
+  .now-playing{
+    width:100%;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:18px 20px;
+    backdrop-filter:blur(6px);
+    text-align:center;
+  }
+  .np-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px; letter-spacing:.2em; color:var(--gold);
+    text-transform:uppercase;
+  }
+  .marquee{
+    margin-top:8px; overflow:hidden; white-space:nowrap; position:relative;
+  }
+  .marquee span{
+    display:inline-block;
+    font-family:'Fraunces', Georgia, serif;
+    font-size:20px; font-weight:600;
+  }
+  .marquee.scrolling span{ padding-left:100%; animation:scroll-track 9s linear infinite; }
+  @keyframes scroll-track{
+    0%{ transform:translateX(0); }
+    100%{ transform:translateX(-100%); }
+  }
+
+  .controls{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:16px;
+  }
+  .vol-btn{
+    width:42px; height:42px; border-radius:50%;
+    border:1px solid var(--line); background:rgba(255,255,255,0.02);
+    color:var(--text); font-size:18px; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:background .2s ease, transform .15s ease;
+  }
+  .vol-btn:hover{ background:rgba(216,166,87,0.12); }
+  .vol-btn:active{ transform:scale(0.92); }
+  .vol-meter{ display:flex; align-items:flex-end; gap:3px; height:20px; }
+  .vol-bar{
+    width:4px; height:6px; border-radius:2px;
+    background:rgba(255,255,255,0.14);
+  }
+  .vol-bar:nth-child(1){height:6px;} .vol-bar:nth-child(2){height:8px;}
+  .vol-bar:nth-child(3){height:10px;} .vol-bar:nth-child(4){height:12px;}
+  .vol-bar:nth-child(5){height:14px;} .vol-bar:nth-child(6){height:16px;}
+  .vol-bar:nth-child(7){height:17px;} .vol-bar:nth-child(8){height:18px;}
+  .vol-bar:nth-child(9){height:19px;} .vol-bar:nth-child(10){height:20px;}
+  .vol-bar.active{ background:linear-gradient(180deg, var(--gold), var(--rose)); }
+
+  .transport{ width:100%; display:flex; justify-content:center; }
+  .transport-btn{
+    padding:11px 26px; border-radius:999px;
+    border:1px solid var(--line);
+    background:transparent; color:var(--text-muted);
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:.14em;
+    text-transform:uppercase; cursor:pointer;
+    transition:all .2s ease;
+  }
+  .transport-btn:not(:disabled):hover{ border-color:var(--rose); color:var(--text); }
+  .transport-btn:disabled{ opacity:.4; cursor:default; }
+
+  .foot{ text-align:center; margin-top:4px; }
+  .foot p{
+    margin:0; font-family:'IBM Plex Mono', monospace;
+    font-size:10px; letter-spacing:.1em; color:var(--text-muted);
+    text-transform:uppercase; opacity:.75;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .dial::before, .dial::after, .sky span, .marquee.scrolling span{ animation:none !important; }
+  }
+
+  @media (max-width:380px){
+    .brand h1{ font-size:36px; }
+    .tuner-wrap{ width:230px; height:230px; }
+    .dial{ width:112px; height:112px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="sky">
+    <span style="width:3px;height:3px;top:8%;left:12%;animation-delay:.2s;"></span>
+    <span style="width:2px;height:2px;top:15%;left:78%;animation-delay:1.1s;"></span>
+    <span style="width:3px;height:3px;top:30%;left:50%;animation-delay:2.3s;"></span>
+    <span style="width:2px;height:2px;top:60%;left:20%;animation-delay:.7s;"></span>
+    <span style="width:3px;height:3px;top:70%;left:85%;animation-delay:1.8s;"></span>
+    <span style="width:2px;height:2px;top:45%;left:90%;animation-delay:3s;"></span>
+    <span style="width:2px;height:2px;top:85%;left:40%;animation-delay:2.6s;"></span>
+  </div>
+
+  <main class="app">
+
+    <header class="brand">
+      <span class="eyebrow" id="onairLabel">Fora do ar</span>
+      <h1>WEB<span>NEWS</span></h1>
+      <p class="tagline">a rádio que não apaga</p>
+    </header>
+
+    <section class="tuner-wrap">
+      <canvas id="waves"></canvas>
+      <button id="playBtn" class="dial" aria-label="Tocar rádio">
+        <span id="dialIcon">▶</span>
+      </button>
+    </section>
+
+    <section class="now-playing">
+      <span class="np-label">Tocando agora</span>
+      <div class="marquee" id="marquee"><span id="trackName">Toque para começar</span></div>
+    </section>
+
+    <section class="controls">
+      <button id="volDown" class="vol-btn" aria-label="Diminuir volume">–</button>
+      <div class="vol-meter" id="volMeter"></div>
+      <button id="volUp" class="vol-btn" aria-label="Aumentar volume">+</button>
+    </section>
+
+    <section class="transport">
+      <button id="pauseBtn" class="transport-btn" disabled>Pausar</button>
+    </section>
+
+    <footer class="foot">
+      <p>auto DJ · repete a playlist automaticamente · 24 horas no ar</p>
+    </footer>
+
+  </main>
+
+  <audio id="audio" preload="none"></audio>
+
+<script>
+(function(){
+  // Fontes de áudio embutidas (uma única cópia por arquivo, reaproveitada quando repete na playlist)
+  var sources = {
+    "anuncio1": "audio/anuncio1.mp3",
+    "anuncio2": "audio/anuncio2.mp3",
+    "desviando": "audio/desviando.mp3",
+    "igreja_antiga_1": "audio/igreja_antiga_1.mp3",
+    "lobo": "audio/lobo.mp3",
+    "mundou": "audio/mundou.mp3",
+    "nao_abixe_a_cabeça": "audio/nao_abixe_a_cabeça.mp3",
+    "prega_asa_rosas": "audio/prega_asa_rosas.mp3",
+    "uma_ovelha": "audio/uma_ovelha.mp3",
+    "dias": "audio/dias.mp3",
+    "arocha_nao_me_apego": "audio/arocha_nao_me_apego.mp3",
+    "eu_no_timblo_e_eduando_costa": "audio/eu_no_timblo_e_eduando_costa.mp3",
+    "nao_vou_naga": "audio/nao_vou_naga.mp3",
+    "arrocha": "audio/arrocha.mp3",
+    "eunao_1": "audio/eunao__1_.mp3",
+    "vc_desitiu": "audio/vc_desitiu.mp3",
+    "audio_eei_jon": "audio/audio_eei_jon.mp3",
+    "eunao": "audio/eunao.mp3",
+    "anderson_2": "audio/anderson_2.mp3",
+    "brega_7": "audio/brega_7.mp3",
+    "forro_gospel_2": "audio/forro_gospel_2.mp3",
+    "arocha_9": "audio/arocha_9.mp3",
+    "brega_8": "audio/brega_8.mp3",
+    "forro_gospel_4": "audio/forro_gospel_4.mp3"
+  };
+
+  // Ordem da playlist da rádio
+  var playlist = [
+    { title:"Web News",                    key:"anuncio1" },
+    { title:"Desviando",                   key:"desviando" },
+    { title:"Igreja Antiga",               key:"igreja_antiga_1" },
+    { title:"Web News",                    key:"anuncio2" },
+    { title:"Lobo",                        key:"lobo" },
+    { title:"Mundou",                      key:"mundou" },
+    { title:"Não Abaixe a Cabeça",         key:"nao_abixe_a_cabeça" },
+    { title:"Web News",                    key:"anuncio1" },
+    { title:"Prega Asa Rosas",             key:"prega_asa_rosas" },
+    { title:"Uma Ovelha",                  key:"uma_ovelha" },
+    { title:"Dias",                        key:"dias" },
+    { title:"Não Me Apego",                key:"arocha_nao_me_apego" },
+    { title:"Eu no Timblo e Eduando Costa",key:"eu_no_timblo_e_eduando_costa" },
+    { title:"Não Vou Negar",               key:"nao_vou_naga" },
+    { title:"Web News",                    key:"anuncio1" },
+    { title:"Arrocha",                     key:"arrocha" },
+    { title:"Eu Não (Versão 2)",           key:"eunao_1" },
+    { title:"Você Desistiu",               key:"vc_desitiu" },
+    { title:"Audio Eei Jon",               key:"audio_eei_jon" },
+    { title:"Eu Não",                      key:"eunao" },
+    { title:"Anderson 2",                  key:"anderson_2" },
+    { title:"Brega 7",                     key:"brega_7" },
+    { title:"Forró Gospel 2",              key:"forro_gospel_2" },
+    { title:"Web News",                    key:"anuncio2" },
+    { title:"Arocha 9",                    key:"arocha_9" },
+    { title:"Brega 8",                     key:"brega_8" },
+    { title:"Forró Gospel 4",              key:"forro_gospel_4" }
+  ];
+
+  var audio = document.getElementById('audio');
+  var playBtn = document.getElementById('playBtn');
+  var dialIcon = document.getElementById('dialIcon');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var volUp = document.getElementById('volUp');
+  var volDown = document.getElementById('volDown');
+  var volMeter = document.getElementById('volMeter');
+  var trackNameEl = document.getElementById('trackName');
+  var marqueeEl = document.getElementById('marquee');
+  var onairLabel = document.getElementById('onairLabel');
+
+  var currentIndex = 0;
+  var isPlaying = false;
+  var volume = 0.8;
+  audio.volume = volume;
+
+  function loadTrack(i, autoplay){
+    currentIndex = ((i % playlist.length) + playlist.length) % playlist.length;
+    var track = playlist[currentIndex];
+    audio.src = sources[track.key];
+    trackNameEl.textContent = track.title;
+    updateMarquee();
+    updateMediaSession();
+    if(autoplay){
+      ensureAudioGraph();
+      audio.play().catch(function(){});
+    }
+  }
+
+  function updateMarquee(){
+    marqueeEl.classList.remove('scrolling');
+    requestAnimationFrame(function(){
+      if(trackNameEl.scrollWidth > marqueeEl.clientWidth + 4){
+        marqueeEl.classList.add('scrolling');
+      }
+    });
+  }
+
+  function setPlayingUI(playing){
+    isPlaying = playing;
+    dialIcon.textContent = playing ? '❚❚' : '▶';
+    playBtn.classList.toggle('is-playing', playing);
+    pauseBtn.disabled = !playing;
+    document.body.classList.toggle('on-air', playing);
+    onairLabel.textContent = playing ? 'No ar' : 'Fora do ar';
+  }
+
+  function playRadio(){
+    if(!audio.src){ loadTrack(currentIndex, false); }
+    ensureAudioGraph();
+    if(audioCtx && audioCtx.state === 'suspended'){ audioCtx.resume(); }
+    audio.play().then(function(){ setPlayingUI(true); }).catch(function(){});
+  }
+  function pauseRadio(){
+    audio.pause();
+    setPlayingUI(false);
+  }
+  function togglePlay(){ isPlaying ? pauseRadio() : playRadio(); }
+
+  playBtn.addEventListener('click', togglePlay);
+  pauseBtn.addEventListener('click', pauseRadio);
+
+  audio.addEventListener('ended', function(){ loadTrack(currentIndex + 1, true); });
+  audio.addEventListener('play', function(){ setPlayingUI(true); });
+  audio.addEventListener('pause', function(){ if(!audio.ended){ setPlayingUI(false); } });
+
+  function renderVolMeter(){
+    volMeter.innerHTML = '';
+    var bars = 10;
+    var active = Math.round(volume * bars);
+    for(var i=0;i<bars;i++){
+      var b = document.createElement('span');
+      b.className = 'vol-bar' + (i < active ? ' active' : '');
+      volMeter.appendChild(b);
+    }
+  }
+  volUp.addEventListener('click', function(){
+    volume = Math.min(1, Math.round((volume + 0.1) * 10) / 10);
+    audio.volume = volume; renderVolMeter();
+  });
+  volDown.addEventListener('click', function(){
+    volume = Math.max(0, Math.round((volume - 0.1) * 10) / 10);
+    audio.volume = volume; renderVolMeter();
+  });
+  renderVolMeter();
+
+  function updateMediaSession(){
+    if('mediaSession' in navigator){
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: playlist[currentIndex].title,
+        artist: 'Web News Rádio',
+        album: 'No ar 24 horas'
+      });
+    }
+  }
+  if('mediaSession' in navigator){
+    navigator.mediaSession.setActionHandler('play', playRadio);
+    navigator.mediaSession.setActionHandler('pause', pauseRadio);
+    navigator.mediaSession.setActionHandler('previoustrack', function(){ loadTrack(currentIndex - 1, true); });
+    navigator.mediaSession.setActionHandler('nexttrack', function(){ loadTrack(currentIndex + 1, true); });
+  }
+
+  var wakeLock = null;
+  function requestWakeLock(){
+    try{
+      if('wakeLock' in navigator){
+        navigator.wakeLock.request('screen').then(function(l){ wakeLock = l; }).catch(function(){});
+      }
+    }catch(e){}
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible' && isPlaying){ requestWakeLock(); }
+  });
+  playBtn.addEventListener('click', requestWakeLock);
+
+  var audioCtx, analyser, sourceNode, dataArray;
+  function ensureAudioGraph(){
+    if(audioCtx) return;
+    try{
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      dataArray = new Uint8Array(analyser.frequencyBinCount);
+      sourceNode = audioCtx.createMediaElementSource(audio);
+      sourceNode.connect(analyser);
+      analyser.connect(audioCtx.destination);
+    }catch(e){}
+  }
+
+  var canvas = document.getElementById('waves');
+  var ctx = canvas.getContext('2d');
+  function resizeCanvas(){
+    var rect = canvas.parentElement.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function draw(){
+    requestAnimationFrame(draw);
+    var w = canvas.width, h = canvas.height;
+    ctx.clearRect(0,0,w,h);
+    var cx = w/2, cy = h/2;
+    var baseR = Math.min(w,h) * 0.30;
+    var bars = 48;
+    if(analyser && isPlaying){ analyser.getByteFrequencyData(dataArray); }
+    for(var i=0;i<bars;i++){
+      var angle = (i/bars) * Math.PI * 2;
+      var v;
+      if(analyser && isPlaying){
+        v = dataArray[i % dataArray.length] / 255;
+      } else {
+        v = 0.06 + 0.03 * Math.sin(Date.now()/600 + i);
+      }
+      var len = baseR*0.16 + v * baseR * 0.55;
+      var x1 = cx + Math.cos(angle) * baseR;
+      var y1 = cy + Math.sin(angle) * baseR;
+      var x2 = cx + Math.cos(angle) * (baseR + len);
+      var y2 = cy + Math.sin(angle) * (baseR + len);
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(216,166,87,0.85)' : 'rgba(193,102,107,0.72)';
+      ctx.lineWidth = w * 0.006;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1,y1);
+      ctx.lineTo(x2,y2);
+      ctx.stroke();
+    }
+  }
+  draw();
+
+  loadTrack(0, false);
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load', function(){navigator.serviceWorker.register('sw.js').catch(function(e){console.warn('sw falhou', e);});});}</script>
+</body>
+</html>
